@@ -18,6 +18,10 @@ const emptyForm: RegisterForm = {
   password: '',
 }
 
+function startsWithUppercase(value: string): boolean {
+  return /^[A-Z]/.test(value)
+}
+
 export function RegisterPage() {
   const navigate = useNavigate()
   const [form, setForm] = useState<RegisterForm>(emptyForm)
@@ -39,10 +43,27 @@ export function RegisterPage() {
       return
     }
 
+    const trimmedForm = {
+      email: form.email.trim(),
+      firstName: form.firstName.trim(),
+      lastName: form.lastName.trim(),
+      password: form.password,
+    }
+
+    if (!startsWithUppercase(trimmedForm.firstName) || !startsWithUppercase(trimmedForm.lastName)) {
+      setError('El nombre y el apellido deben empezar con mayuscula.')
+      return
+    }
+
+    if (trimmedForm.password.length < 8) {
+      setError('La contrasena debe tener al menos 8 caracteres.')
+      return
+    }
+
     setIsSubmitting(true)
 
     try {
-      await api.post('/users/register', form)
+      await api.post('/users/register', trimmedForm)
       setMessage('Registro exitoso. Te llevamos al login.')
       setForm(emptyForm)
       window.setTimeout(() => navigate('/login'), 900)

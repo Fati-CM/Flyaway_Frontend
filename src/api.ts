@@ -25,6 +25,10 @@ export function getApiErrorMessage(error: unknown): string {
     const axiosError = error as AxiosError<ProblemDetail>
     const responseData = axiosError.response?.data
 
+    if (typeof responseData === 'string') {
+      return responseData
+    }
+
     return (
       responseData?.detail ??
       responseData?.message ??
