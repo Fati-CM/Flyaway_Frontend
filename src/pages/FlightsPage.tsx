@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { api, getApiErrorMessage } from '../api'
 import { Message } from '../components/Message'
 import { useAuth } from '../context/useAuth'
@@ -19,16 +19,36 @@ type SearchForm = {
   departureTo: string
 }
 
-const emptySearch: SearchForm = {
-  flightNumber: '',
-  airlineName: '',
-  departureFrom: '',
-  departureTo: '',
+function getSearchFromParams(params: URLSearchParams): SearchForm {
+  return {
+    flightNumber: params.get('flightNumber') ?? '',
+    airlineName: params.get('airlineName') ?? '',
+    departureFrom: params.get('departureFrom') ?? '',
+    departureTo: params.get('departureTo') ?? '',
+  }
+}
+
+function getParamsFromSearch(search: SearchForm): URLSearchParams {
+  const params = new URLSearchParams()
+  const entries: Array<[keyof SearchForm, string]> = [
+    ['flightNumber', search.flightNumber],
+    ['airlineName', search.airlineName],
+    ['departureFrom', search.departureFrom],
+    ['departureTo', search.departureTo],
+  ]
+
+  for (const [key, value] of entries) {
+    const trimmedValue = value.trim()
+    if (trimmedValue) params.set(key, trimmedValue)
+  }
+
+  return params
 }
 
 export function FlightsPage() {
   const { isAuthenticated, user } = useAuth()
-  const [search, setSearch] = useState<SearchForm>(emptySearch)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const [search, setSearch] = useState<SearchForm>(() => getSearchFromParams(searchParams))
   const [flights, setFlights] = useState<Flight[]>([])
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -67,7 +87,7 @@ export function FlightsPage() {
   async function handleSearch(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setSuccess('')
-    await loadFlights(search)
+    setSearchParams(getParamsFromSearch(search))
   }
 
   async function handleBook(flightId: number) {
@@ -101,8 +121,10 @@ export function FlightsPage() {
   }
 
   useEffect(() => {
-    void loadFlights(emptySearch)
-  }, [])
+    const urlSearch = getSearchFromParams(searchParams)
+    setSearch(urlSearch)
+    void loadFlights(urlSearch)
+  }, [searchParams])
 
   useEffect(() => {
     setBookedFlightIds(getStoredBookedFlightIds(user))
