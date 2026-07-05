@@ -14,8 +14,8 @@ export function LoginPage() {
   const location = useLocation()
   const { login } = useAuth()
   const [form, setForm] = useState<LoginForm>({
-    email: 'ana.garcia@utec.edu.pe',
-    password: 'Password1',
+    email: '',
+    password: '',
   })
   const [error, setError] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
